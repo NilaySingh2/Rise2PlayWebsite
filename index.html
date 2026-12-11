@@ -942,7 +942,7 @@ window.addEventListener('scroll', () => {
   var btn = document.getElementById('inq-submit');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (form.getAttribute('action').indexOf('https://script.google.com/macros/s/AKfycbxyJYfmpNfl94PaTW27Y8iPeKW3piiX3YCSSakcJSbVkNLq36VMMg42DpQHP1NRv0k/exec') !== -1) {
+    if (!/^https:\/\/script\.google\.com\//.test(form.getAttribute('action'))) {
       status.className = 'form-status err';
       status.textContent = 'This form is not connected yet. Please check back soon.';
       return;
