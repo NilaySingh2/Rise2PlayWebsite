@@ -488,6 +488,41 @@ body {
   .contact-tiles { grid-template-columns: 1fr 1fr; }
 }
 
+  
+/* Inquiry form */
+.inquiry-section { background: var(--white); padding: 5rem 0; }
+.inquiry-form {
+  max-width: 680px;
+  background: var(--off-w);
+  border: 1px solid var(--card-bd);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: grid;
+  gap: 1.1rem;
+}
+.inquiry-form label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: var(--text); }
+.inquiry-form input, .inquiry-form textarea {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--card-bd);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text);
+}
+.inquiry-form input:focus, .inquiry-form textarea:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(43,94,167,0.15);
+}
+.inquiry-form textarea { min-height: 130px; resize: vertical; }
+.inquiry-form button { justify-self: start; }
+.inquiry-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-status { font-size: 0.92rem; font-weight: 600; min-height: 1.2em; }
+.form-status.ok  { color: #1f7a3f; }
+.form-status.err { color: #b3261e; }
+.hp-field { position: absolute; left: -9999px; height: 0; overflow: hidden; }
   </style>
 </head>
 <body>
@@ -509,6 +544,7 @@ body {
       <li><a href="#mission" class="nav-link">Mission</a></li>
       <li><a href="#team"    class="nav-link">Team</a></li>
       <li><a href="#faq"     class="nav-link">FAQ</a></li>
+      <li><a href="#inquiry" class="nav-link">Inquiry</a></li>
       <li><a href="#contact" class="nav-link nav-cta">Contact</a></li>
       <li><a href="https://www.gofundme.com/f/empowering-kids-through-sports-with-rise2play" target="_blank" class="nav-link nav-donate">Donate Now</a></li>
     </ul>
@@ -765,6 +801,45 @@ body {
     </div>
   </section>
 
+  <!-- INQUIRY -->
+  <section id="inquiry" class="inquiry-section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Send Us an Inquiry</h2>
+        <div class="underline"></div>
+      </div>
+      <p class="section-sub">Have a question, want to donate equipment, or interested in partnering with us? Fill out the form and our team will get back to you.</p>
+      <form id="inquiry-form" class="inquiry-form" action="https://script.google.com/macros/s/AKfycbxyJYfmpNfl94PaTW27Y8iPeKW3piiX3YCSSakcJSbVkNLq36VMMg42DpQHP1NRv0k/exec" method="POST">
+        <div>
+          <label for="inq-name">What is your name?</label>
+          <input type="text" id="inq-name" name="name" required autocomplete="name" />
+        </div>
+        <div>
+          <label for="inq-phone">What is your phone number?</label>
+          <input type="tel" id="inq-phone" name="phone" required autocomplete="tel" />
+        </div>
+        <div>
+          <label for="inq-email">What is your email?</label>
+          <input type="email" id="inq-email" name="email" required autocomplete="email" />
+        </div>
+        <div>
+          <label for="inq-location">What is your location?</label>
+          <input type="text" id="inq-location" name="location" required autocomplete="address-level2" placeholder="City, State" />
+        </div>
+        <div>
+          <label for="inq-reason">What is your reason for reaching out?</label>
+          <textarea id="inq-reason" name="reason" required></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="inq-gotcha">Leave this field empty</label>
+          <input type="text" id="inq-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-orange" id="inq-submit">Submit Inquiry</button>
+        <div class="form-status" id="inq-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
   <!-- CONTACT -->
   <section id="contact" class="contact-section">
     <div class="container">
@@ -858,6 +933,38 @@ window.addEventListener('scroll', () => {
     window.scrollY > 10 ? '0 2px 20px rgba(0,0,0,0.25)' : '0 2px 16px rgba(0,0,0,0.18)';
 });
 
+
+// Inquiry form
+(function () {
+  var form = document.getElementById('inquiry-form');
+  if (!form) return;
+  var status = document.getElementById('inq-status');
+  var btn = document.getElementById('inq-submit');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.getAttribute('action').indexOf('https://script.google.com/macros/s/AKfycbxyJYfmpNfl94PaTW27Y8iPeKW3piiX3YCSSakcJSbVkNLq36VMMg42DpQHP1NRv0k/exec') !== -1) {
+      status.className = 'form-status err';
+      status.textContent = 'This form is not connected yet. Please check back soon.';
+      return;
+    }
+    btn.disabled = true;
+    status.className = 'form-status';
+    status.textContent = 'Sending...';
+    var data = new URLSearchParams(new FormData(form));
+    fetch(form.getAttribute('action'), {
+      method: 'POST',
+      mode: 'no-cors',
+      body: data
+    }).then(function () {
+      form.reset();
+      status.className = 'form-status ok';
+      status.textContent = 'Thank you! Your inquiry was sent. We will be in touch soon.';
+    }).catch(function () {
+      status.className = 'form-status err';
+      status.textContent = 'Something went wrong. Please try again or use the contact options below.';
+    }).then(function () { btn.disabled = false; });
+  });
+})();
   </script>
 </body>
 </html>
